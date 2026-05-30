@@ -39,16 +39,16 @@ public class MainActivity extends AppCompatActivity {
     private boolean isMusicOn = true;
     private SharedPreferences prefs;
 
-    // Optimized background thread manager
+
     private final ExecutorService databaseExecutor = Executors.newSingleThreadExecutor();
 
-    // Leak trackers
+
     private android.app.AlertDialog playOptionsDialog;
     private android.app.AlertDialog exitDialog;
     private android.app.AlertDialog adminPinDialog;
     private android.app.AlertDialog rationaleDialog;
 
-    // Handles both normal denial and "Don't ask again" blocks cleanly
+
     private final ActivityResultLauncher<String[]> requestPermissionsLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), permissions -> {
                 boolean allGranted = true;
@@ -67,13 +67,13 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Check permissions immediately upfront
+
         checkAndRequestPermissions();
 
         prefs = getSharedPreferences("LetterLandMemory", MODE_PRIVATE);
         SoundManager soundManager = SoundManager.getInstance(this);
 
-        // SEPARATION FIX: Sync local music tracking state with global manager settings
+
         isMusicOn = soundManager.isMusicOn();
 
         View layoutOnboarding = findViewById(R.id.layoutOnboarding);
@@ -106,7 +106,7 @@ public class MainActivity extends AppCompatActivity {
                         .putString("ACTIVE_PROFILE", newName)
                         .apply();
 
-                // FIX: Room initialization linked safely to Application Context to eliminate window memory leaks
+
                 databaseExecutor.execute(() -> {
                     LogEntry log = new LogEntry("PLAYER_LOG", "ADDED|" + newName, System.currentTimeMillis());
                     AppDatabase.getInstance(this.getApplicationContext()).logDao().insertLog(log);
@@ -126,7 +126,7 @@ public class MainActivity extends AppCompatActivity {
         mediaPlayer = MediaPlayer.create(this, R.raw.menu_music);
         if (mediaPlayer != null) {
             mediaPlayer.setLooping(true);
-            // SEPARATION FIX: Only auto-start menu music if it was not intentionally muted previously
+
             if (isMusicOn) {
                 mediaPlayer.start();
             }
@@ -139,7 +139,7 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnMusicToggle = findViewById(R.id.btnMusicToggle);
         MaterialCardView playerBadge = findViewById(R.id.playerBadgeCard);
 
-        // SEPARATION FIX: Ensure toggle button icon matches current saved state on initialization
+
         btnMusicToggle.setIconResource(isMusicOn ? android.R.drawable.ic_lock_silent_mode_off : android.R.drawable.ic_lock_silent_mode);
 
         btnPlay.setOnClickListener(v -> {
@@ -167,7 +167,7 @@ public class MainActivity extends AppCompatActivity {
             startActivity(new Intent(MainActivity.this, ProfilesActivity.class));
         });
 
-        // Admin Button Styling
+
         android.graphics.drawable.GradientDrawable whiteCircle = new android.graphics.drawable.GradientDrawable();
         whiteCircle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
         whiteCircle.setColor(Color.WHITE);
@@ -211,7 +211,7 @@ public class MainActivity extends AppCompatActivity {
                 }
             } catch (IllegalStateException e) {
                 e.printStackTrace();
-                // Safe Fallback: Re-create the player frame if the native resource completely broke down
+
                 try {
                     mediaPlayer.release();
                     mediaPlayer = MediaPlayer.create(MainActivity.this, R.raw.menu_music);
@@ -309,7 +309,7 @@ public class MainActivity extends AppCompatActivity {
 
             final String threadSafePlayerProfile = prefs.getString("ACTIVE_PROFILE", "Default");
 
-            // FIX: Room initialization optimized via getApplicationContext() points to prevent leaking dead environments
+
             databaseExecutor.execute(() -> {
                 java.util.List<?> profileWords = AppDatabase.getInstance(this.getApplicationContext()).wordDao().getStarredWordsForProfile(threadSafePlayerProfile);
                 int wordCount = (profileWords != null) ? profileWords.size() : 0;
@@ -317,7 +317,7 @@ public class MainActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
 
-                    // CHANGE > 9 TO >= 10 FOR ABSOLUTE CLARITY
+
                     if (wordCount >= 10) {
                         btnQuiz.setEnabled(true);
                         btnQuiz.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.quiz_unlocked_purple)));

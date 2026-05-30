@@ -30,10 +30,10 @@ public class EditAlmanacActivity extends AppCompatActivity {
     private RecyclerView rvEditAlmanac;
     private EditWordAdapter adapter;
 
-    // TRACK FILTER STATE
+
     private boolean isShowingStarredOnly = false;
 
-    // NEW CONTROLS
+
     private CheckBox cbSelectAll;
     private View btnDeleteSelected;
 
@@ -47,7 +47,7 @@ public class EditAlmanacActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Points to the dedicated Admin layout
+
         setContentView(R.layout.activity_edit_almanac);
 
         rvEditAlmanac = findViewById(R.id.rvAlmanac);
@@ -79,14 +79,14 @@ public class EditAlmanacActivity extends AppCompatActivity {
         adapter = new EditWordAdapter(new ArrayList<>());
         rvEditAlmanac.setAdapter(adapter);
 
-        // SELECT ALL CHECKBOX LISTENER
+
         cbSelectAll.setOnClickListener(v -> {
             if (adapter != null) {
                 adapter.selectAll(cbSelectAll.isChecked());
             }
         });
 
-        // DELETE BUTTON LISTENER WITH CUSTOM DIALOG
+
         btnDeleteSelected.setOnClickListener(v -> {
             if (adapter != null) {
                 List<WordEntry> itemsToDelete = adapter.getSelectedWords();
@@ -95,24 +95,23 @@ public class EditAlmanacActivity extends AppCompatActivity {
                     return;
                 }
 
-                // SHOW THE CUSTOM CONFIRMATION DIALOG BEFORE DELETING!
+
                 showDeleteConfirmationDialog(() -> {
 
-                    // --- This code ONLY runs if they click "Yes, Delete!" ---
+
                     new Thread(() -> {
                         AppDatabase db = AppDatabase.getInstance(this);
                         for (WordEntry word : itemsToDelete) {
 
-                            // 1. Delete from Database
+
                             db.wordDao().delete(word);
 
-                            // 🚀 2. THE FIX: Log with exact format: Word | Image | Collector | Deleter
-                            // 🚀 THE FIX: Log with exact 3-part format: Word | Image | Collector
+
+
                             String logDetails = word.word + "|" + word.imagePath + "|" + word.profileName;
                             db.logDao().insertLog(new LogEntry("DELETED WORD", logDetails, System.currentTimeMillis()));
 
-                            // 🚀 3. THE FIX: DO NOT delete the physical file!
-                            // Keep it on the phone so the Deleted Logs screen can show it and restore it!
+
                             /*
                             if (word.imagePath != null) {
                                 try {
@@ -130,23 +129,23 @@ public class EditAlmanacActivity extends AppCompatActivity {
                         runOnUiThread(() -> {
                             Toast.makeText(this, itemsToDelete.size() + " item(s) deleted!", Toast.LENGTH_SHORT).show();
                             cbSelectAll.setChecked(false);
-                            loadWordsFromDatabase(); // Refresh the list
+                            loadWordsFromDatabase();
                         });
                     }).start();
-                    // --------------------------------------------------------
+
 
                 });
             }
         });
     }
 
-    // --- CUSTOM DIALOG METHOD ---
+
     private void showDeleteConfirmationDialog(Runnable onConfirm) {
-        // 1. Create the custom dialog
+
         Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.dialog_delete);
 
-        // 2. Make the background transparent so your rounded MaterialCardView corners show perfectly!
+
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             dialog.getWindow().setLayout(
@@ -155,33 +154,33 @@ public class EditAlmanacActivity extends AppCompatActivity {
             );
         }
 
-        // 3. Link the buttons from your XML
+
         MaterialButton btnConfirmDelete = dialog.findViewById(R.id.btnConfirmDelete);
         MaterialButton btnCancelDelete = dialog.findViewById(R.id.btnCancelDelete);
 
-        // 4. Handle "Cancel"
+
         btnCancelDelete.setOnClickListener(v -> {
             SoundManager.getInstance(this).playClick();
-            dialog.dismiss(); // Just close the popup
+            dialog.dismiss();
         });
 
-        // 5. Handle "Yes, Delete!"
+
         btnConfirmDelete.setOnClickListener(v -> {
             SoundManager.getInstance(this).playClick();
-            dialog.dismiss(); // Close the popup
+            dialog.dismiss();
 
-            // Run the actual deletion code that was passed into this method
+
             if (onConfirm != null) {
                 onConfirm.run();
             }
         });
 
-        // 6. Show it to the user
+
         dialog.show();
     }
 
     private void loadWordsFromDatabase() {
-        // GRAB THE ACTIVE PROFILE FIRST
+
         SharedPreferences prefs = getSharedPreferences("LetterLandMemory", MODE_PRIVATE);
         String activeProfile = prefs.getString("ACTIVE_PROFILE", "");
 
@@ -189,16 +188,16 @@ public class EditAlmanacActivity extends AppCompatActivity {
             AppDatabase db = AppDatabase.getInstance(this);
             List<WordEntry> userWords;
 
-            // FILTER BY ACTIVE PROFILE
+
             if (activeProfile.isEmpty()) {
-                userWords = db.wordDao().getAllWords(); // Safety fallback
+                userWords = db.wordDao().getAllWords();
             } else {
-                userWords = db.wordDao().getAllWordsForProfile(activeProfile); // ONLY the active kid's words
+                userWords = db.wordDao().getAllWordsForProfile(activeProfile);
             }
 
             List<WordEntry> displayWords = new ArrayList<>();
 
-            // Filter them in Java for the Starred/Quiz toggle
+
             if (isShowingStarredOnly) {
                 for (WordEntry word : userWords) {
                     if (word.isStarred) {
@@ -215,7 +214,7 @@ public class EditAlmanacActivity extends AppCompatActivity {
         }).start();
     }
 
-    // --- INNER ADAPTER CLASS ---
+
     class EditWordAdapter extends RecyclerView.Adapter<EditWordAdapter.WordViewHolder> {
         private List<WordEntry> words;
 
@@ -310,7 +309,7 @@ public class EditAlmanacActivity extends AppCompatActivity {
                 v.getContext().startActivity(intent);
             });
 
-            // Checkbox Setup
+
             holder.cbSelectEditWord.setOnCheckedChangeListener(null);
             holder.cbSelectEditWord.setChecked(currentWord.isSelected);
 

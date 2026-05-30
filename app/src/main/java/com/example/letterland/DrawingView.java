@@ -13,7 +13,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
-// ML Kit Ink import
+
 import com.google.mlkit.vision.digitalink.Ink;
 
 public class DrawingView extends View {
@@ -87,13 +87,13 @@ public class DrawingView extends View {
         magnifierBorderPaint.setAntiAlias(true);
 
         crosshairPaint = new Paint();
-        crosshairPaint.setColor(Color.argb(120, 255, 0, 0)); // Semi-transparent Red
+        crosshairPaint.setColor(Color.argb(120, 255, 0, 0));
         crosshairPaint.setStyle(Paint.Style.FILL);
         crosshairPaint.setAntiAlias(true);
 
 
         tracingPaint = new Paint();
-        tracingPaint.setColor(Color.parseColor("#E0E0E0")); // Faint gray visual template
+        tracingPaint.setColor(Color.parseColor("#E0E0E0"));
         tracingPaint.setAntiAlias(true);
         tracingPaint.setTextSize(baseTracingTextSize);
         tracingPaint.setTextAlign(Paint.Align.CENTER);
@@ -146,7 +146,7 @@ public class DrawingView extends View {
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
 
-      
+
         if (w <= 0 || h <= 0) return;
 
         canvasBitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -156,22 +156,22 @@ public class DrawingView extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        // 1. Draw solid white page canvas background first
+
         canvas.drawColor(Color.WHITE);
 
-        // 2. Render background tracing template guides UNDER finger strokes
+
         if (tracingWord != null && !tracingWord.isEmpty()) {
             float xPos = getWidth() / 2f;
             float yPos = (getHeight() / 2f) - ((tracingPaint.descent() + tracingPaint.ascent()) / 2f);
             canvas.drawText(tracingWord, xPos, yPos, tracingPaint);
         }
 
-        // 3. Render completed user pencil lines overlaying on top of the text template
+
         if (canvasBitmap != null) {
             canvas.drawBitmap(canvasBitmap, 0, 0, canvasPaint);
         }
 
-        // 4. Render active stroke path currently being drawn
+
         canvas.drawPath(drawPath, drawPaint);
     }
 
@@ -179,7 +179,7 @@ public class DrawingView extends View {
         if (!isDrawing) return;
         float magRadius = 240f;
 
-        // OPTIMIZATION FIX: Reads coordinates directly into persistent field layout arrays
+
         getLocationInWindow(magnifierLocation);
 
         float screenX = currentX + magnifierLocation[0];
@@ -195,7 +195,7 @@ public class DrawingView extends View {
 
         canvas.save();
 
-        // OPTIMIZATION FIX: Recycles path calculations to maintain flawless high-FPS rendering
+
         magnifierClipPath.reset();
         magnifierClipPath.addCircle(magX, magY, magRadius, Path.Direction.CW);
         canvas.clipPath(magnifierClipPath);

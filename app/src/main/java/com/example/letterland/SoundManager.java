@@ -29,7 +29,7 @@ public class SoundManager {
     private final Handler audioCleanupHandler = new Handler(Looper.getMainLooper());
 
     private SoundManager(Context context) {
-        // Core persistent storage initialization
+
         audioPrefs = context.getSharedPreferences("LetterLandMemory", Context.MODE_PRIVATE);
         this.isMusicOn = audioPrefs.getBoolean("PREF_MUSIC_ON", true);
         this.isSoundOn = audioPrefs.getBoolean("PREF_SOUND_ON", true);
@@ -76,7 +76,7 @@ public class SoundManager {
 
     public void setMusicOn(boolean musicOn) {
         this.isMusicOn = musicOn;
-        // Save state explicitly to disk
+
         audioPrefs.edit().putBoolean("PREF_MUSIC_ON", musicOn).apply();
         if (!musicOn) {
             pauseBackgroundMusic();

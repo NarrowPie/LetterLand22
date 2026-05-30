@@ -40,7 +40,7 @@ public class PlayerLogsActivity extends AppCompatActivity {
     private MaterialButton btnFilterAll, btnFilterDeleted, btnFilterAdded, btnFilterEdited;
     private long lastFilterTouchTime = 0;
 
-    // FIX: Managed workflow worker service handles filter conversions and safe database processing
+
     private ExecutorService playerLogExecutor;
 
     @Override
@@ -92,9 +92,9 @@ public class PlayerLogsActivity extends AppCompatActivity {
     }
 
     private void loadLogsFromDatabase() {
-        // FIX: Replaced raw thread executions with explicit background service configurations
+
         playerLogExecutor.execute(() -> {
-            // FIX: Prevent context reference leakage using getApplicationContext() points
+
             List<LogEntry> rawLogs = AppDatabase.getInstance(this.getApplicationContext()).logDao().getAllLogs();
 
             final List<LogEntry> updatedPlayerLogs = new ArrayList<>();
@@ -270,7 +270,7 @@ public class PlayerLogsActivity extends AppCompatActivity {
 
                     Toast.makeText(PlayerLogsActivity.this, playerName + " has been RESTORED!", Toast.LENGTH_LONG).show();
 
-                    // FIX: Transitioned thread management onto the safety pool
+
                     playerLogExecutor.execute(() -> {
                         LogEntry restoredLog = new LogEntry("PLAYER_LOG", "RESTORED|" + playerName, System.currentTimeMillis());
                         AppDatabase.getInstance(PlayerLogsActivity.this.getApplicationContext()).logDao().insertLog(restoredLog);

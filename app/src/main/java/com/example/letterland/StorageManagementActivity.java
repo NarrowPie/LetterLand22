@@ -20,13 +20,13 @@ public class StorageManagementActivity extends AppCompatActivity {
 
     private long lastClickTime = 0;
 
-    //  AUTOMATIC CONVEYOR BELT PRUNING THRESHOLDS
+
     private static final int HISTORY_LOGS_LIMIT = 100;
     private static final int PLAYER_ACTIVITY_LIMIT = 200;
     private static final int DELETED_ITEMS_LIMIT = 50;
     private static final int QUIZ_RECORDS_LIMIT = 50;
 
-    // FIX: Managed thread background model to eliminate unmanaged context leaks
+
     private ExecutorService storageExecutor;
 
     @Override
@@ -36,7 +36,6 @@ public class StorageManagementActivity extends AppCompatActivity {
 
         storageExecutor = Executors.newSingleThreadExecutor();
 
-        //  TRIGGER: Fire off the conveyor belt queries
         runAutomaticLogPruning();
 
         MaterialButton btnStorageBack = findViewById(R.id.btnStorageBack);
@@ -69,11 +68,11 @@ public class StorageManagementActivity extends AppCompatActivity {
         });
     }
 
-    //  BACKGROUND AUTOMATION WORKER
+
     private void runAutomaticLogPruning() {
         storageExecutor.execute(() -> {
             try {
-                // FIX: Room DB bound to global non-leaking Application Context reference
+
                 AppDatabase db = AppDatabase.getInstance(this.getApplicationContext());
 
                 db.logDao().autoPruneHistoryLogs(HISTORY_LOGS_LIMIT);
@@ -97,14 +96,14 @@ public class StorageManagementActivity extends AppCompatActivity {
         return false;
     }
 
-    // --- CACHE CLEARING LOGIC ---
+
     private void clearAppTemporaryCache() {
         Toast.makeText(this, "Clearing cache, please wait...", Toast.LENGTH_SHORT).show();
 
-        // FIX: Transferred disk cleaning execution away from unsafe raw background Thread closures
+
         storageExecutor.execute(() -> {
             try {
-                // FIX: Relinked Glide targets securely through the application context layer
+
                 Glide.get(this.getApplicationContext()).clearDiskCache();
                 deleteDirectoryTree(getCacheDir());
                 runOnUiThread(() -> {
@@ -139,7 +138,7 @@ public class StorageManagementActivity extends AppCompatActivity {
         return false;
     }
 
-    // --- PURGE LOGS MENU ---
+
     private void showPurgeLogsDialog() {
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_purge_logs, null);
         AlertDialog purgeDialog = new AlertDialog.Builder(this)
@@ -232,7 +231,7 @@ public class StorageManagementActivity extends AppCompatActivity {
         });
     }
 
-    // --- FACTORY RESET SEQUENCE ---
+
     private void showFactoryResetWarning() {
         new AlertDialog.Builder(this)
                 .setTitle("⚠️ FACTORY RESET ⚠️")

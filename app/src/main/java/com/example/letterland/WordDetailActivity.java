@@ -38,7 +38,7 @@ public class WordDetailActivity extends AppCompatActivity {
     private TextView tvWord;
     private ImageView ivPicture;
 
-    // FIX: Managed background task executor instead of dangerous nested threads
+
     private ExecutorService detailExecutor;
 
     private final ActivityResultLauncher<Void> takePictureLauncher = registerForActivityResult(
@@ -56,7 +56,7 @@ public class WordDetailActivity extends AppCompatActivity {
             new ActivityResultContracts.GetContent(),
             uri -> {
                 if (uri != null) {
-                    // FIX: Replaced MediaStore.getBitmap with modern Scoped Storage compliant ImageDecoder framework
+
                     detailExecutor.execute(() -> {
                         try {
                             ImageDecoder.Source source = ImageDecoder.createSource(this.getContentResolver(), uri);
@@ -103,7 +103,7 @@ public class WordDetailActivity extends AppCompatActivity {
 
         if (wordText != null) tvWord.setText(wordText);
 
-        // FIX: Replaced synchronous main thread file path rendering with high performance Glide caching paths
+
         if (imagePath != null && !imagePath.isEmpty()) {
             Glide.with(this)
                     .load(new File(imagePath))
@@ -116,7 +116,7 @@ public class WordDetailActivity extends AppCompatActivity {
             detailExecutor.execute(() -> {
                 try {
                     String player = getSharedPreferences("LetterLandMemory", MODE_PRIVATE).getString("ACTIVE_PROFILE", "Default");
-                    // FIX: Wrapped Room context queries via getApplicationContext() to isolate leaks
+
                     AppDatabase db = AppDatabase.getInstance(this.getApplicationContext());
                     WordEntry checkExist = db.wordDao().findWordForProfile(wordText, player);
 
@@ -141,7 +141,7 @@ public class WordDetailActivity extends AppCompatActivity {
             });
         }
 
-        // Layout controls setup
+
         if ("ALMANAC".equals(sourcePage)) {
             if (llScanControls != null) llScanControls.setVisibility(View.GONE);
             if (llWriteControls != null) llWriteControls.setVisibility(View.GONE);

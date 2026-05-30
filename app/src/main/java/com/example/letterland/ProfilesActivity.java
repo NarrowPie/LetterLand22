@@ -38,10 +38,10 @@ public class ProfilesActivity extends AppCompatActivity {
     private SharedPreferences prefs;
     private String profileAwaitingImage = "";
 
-    // FIX: Replaced raw thread models with a managed background task executor service
+
     private ExecutorService profileExecutor;
 
-    // FIX: Scoped Storage optimized avatar processing using non-deprecated ImageDecoder API
+
     private final ActivityResultLauncher<String> pickAvatarLauncher = registerForActivityResult(
             new ActivityResultContracts.GetContent(),
             uri -> {
@@ -196,7 +196,7 @@ public class ProfilesActivity extends AppCompatActivity {
                         prefs.edit().remove("AVATAR_" + oldProfileName).apply();
                     }
 
-                    // FIX: Replaced raw thread structures with executor bindings linked to Application Context references
+
                     profileExecutor.execute(() -> {
                         AppDatabase db = AppDatabase.getInstance(this.getApplicationContext());
                         db.wordDao().updateProfileName(newName, oldProfileName);
@@ -252,7 +252,7 @@ public class ProfilesActivity extends AppCompatActivity {
 
             String avatarPath = prefs.getString("AVATAR_" + profileName, null);
 
-            // FIX: Implemented Glide to parse absolute sandboxed file directory path values seamlessly
+
             if (avatarPath != null && !avatarPath.isEmpty()) {
                 Glide.with(holder.ivAvatar.getContext())
                         .load(new File(avatarPath))

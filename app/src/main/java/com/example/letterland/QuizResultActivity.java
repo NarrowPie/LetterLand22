@@ -47,14 +47,14 @@ public class QuizResultActivity extends AppCompatActivity {
         ArrayList<String> userAnswers = getIntent().getStringArrayListExtra("USER_ANSWERS");
         boolean isHistory = getIntent().getBooleanExtra("IS_HISTORY", false);
 
-        // Hide "Play Again" if viewing from Admin logs
+
         if (isHistory && btnTryAgain != null) {
             btnTryAgain.setVisibility(View.GONE);
         }
 
         if (correctAnswers == null || userAnswers == null) return;
 
-        //  STEP A FIX: Squeeze spaces out before calculating final result score display
+
         int score = 0;
         for (int i = 0; i < correctAnswers.size(); i++) {
             String cleanCorrect = correctAnswers.get(i).replace(" ", "").trim();
@@ -65,7 +65,7 @@ public class QuizResultActivity extends AppCompatActivity {
             }
         }
 
-        // Update UI based on performance
+
         tvFinalScore.setText(score + "/" + correctAnswers.size());
         float percentage = (float) score / correctAnswers.size();
 
@@ -80,12 +80,12 @@ public class QuizResultActivity extends AppCompatActivity {
             tvFinalScore.setTextColor(Color.parseColor("#F44336"));
         }
 
-        // Setup RecyclerView
+
         rvResults.setLayoutManager(new LinearLayoutManager(this));
         rvResults.setAdapter(new ResultAdapter(correctAnswers, userAnswers));
     }
 
-    // --- Inner Adapter Class ---
+
     private class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ResultViewHolder> {
         private final ArrayList<String> correct;
         private final ArrayList<String> user;
@@ -110,14 +110,14 @@ public class QuizResultActivity extends AppCompatActivity {
             holder.tvCorrectWord.setText(correctWord);
             holder.tvUserAnswer.setText(userWord);
 
-            // STEP A FIX: Squeeze spaces out before tinting card backgrounds green/red
+
             String cleanCorrect = correctWord.replace(" ", "").trim();
             String cleanUser = userWord.replace(" ", "").trim();
 
             if (cleanCorrect.equalsIgnoreCase(cleanUser)) {
-                holder.cardItem.setCardBackgroundColor(Color.parseColor("#4CAF50")); // Green for correct
+                holder.cardItem.setCardBackgroundColor(Color.parseColor("#4CAF50"));
             } else {
-                holder.cardItem.setCardBackgroundColor(Color.parseColor("#EF5350")); // Red for wrong
+                holder.cardItem.setCardBackgroundColor(Color.parseColor("#EF5350"));
             }
         }
 
@@ -126,7 +126,7 @@ public class QuizResultActivity extends AppCompatActivity {
             return correct.size();
         }
 
-        // --- Inner ViewHolder Class ---
+
         class ResultViewHolder extends RecyclerView.ViewHolder {
             TextView tvCorrectWord, tvUserAnswer;
             MaterialCardView cardItem;

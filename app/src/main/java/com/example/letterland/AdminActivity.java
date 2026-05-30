@@ -6,6 +6,8 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -17,9 +19,8 @@ public class AdminActivity extends AppCompatActivity {
 
     private long lastClickTime = 0;
     private AlertDialog pinDialog;
-
-
     private AlertDialog wipePinDialog;
+    private AlertDialog ttsDialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,6 +36,7 @@ public class AdminActivity extends AppCompatActivity {
         MaterialButton btnEditAlmanac = findViewById(R.id.btnEditAlmanac);
         MaterialButton btnDeletedLogs = findViewById(R.id.btnDeletedLogs);
         MaterialButton btnManageStorage = findViewById(R.id.btnManageStorage);
+        MaterialButton btnAdminTTS = findViewById(R.id.btnAdminTTS);
 
         btnBack.setOnClickListener(v -> {
             if (isSpamClick()) return;
@@ -86,12 +88,6 @@ public class AdminActivity extends AppCompatActivity {
             }
         });
 
-        btnChangePin.setOnClickListener(v -> {
-            if (isSpamClick()) return;
-            SoundManager.getInstance(this).playClick();
-            showChangePinDialog();
-        });
-
         btnDeletedLogs.setOnClickListener(v -> {
             if (isSpamClick()) return;
             SoundManager.getInstance(this).playClick();
@@ -102,6 +98,12 @@ public class AdminActivity extends AppCompatActivity {
             if (isSpamClick()) return;
             SoundManager.getInstance(this).playClick();
             showConfirmWipeDialog();
+        });
+
+        btnAdminTTS.setOnClickListener(v -> {
+            if (isSpamClick()) return;
+            SoundManager.getInstance(this).playClick();
+            showLanguageDialog();
         });
     }
 
@@ -169,7 +171,6 @@ public class AdminActivity extends AppCompatActivity {
     private void showConfirmWipeDialog() {
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_admin_pin, null);
 
-
         wipePinDialog = new AlertDialog.Builder(this)
                 .setView(dialogView)
                 .create();
@@ -206,14 +207,76 @@ public class AdminActivity extends AppCompatActivity {
         wipePinDialog.show();
     }
 
+    private void showLanguageDialog() {
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_tts_language, null);
+        ttsDialog = new AlertDialog.Builder(this)
+                .setView(dialogView)
+                .create();
+
+        if (ttsDialog.getWindow() != null) {
+            ttsDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        RadioGroup rgLanguageOptions = dialogView.findViewById(R.id.rgLanguageOptions);
+        RadioButton rbUs = dialogView.findViewById(R.id.rbUsAccent);
+        RadioButton rbUk = dialogView.findViewById(R.id.rbUkAccent);
+        RadioButton rbAu = dialogView.findViewById(R.id.rbAuAccent);
+        RadioButton rbPh = dialogView.findViewById(R.id.rbPhAccent); // Added Reference
+        MaterialButton btnCancel = dialogView.findViewById(R.id.btnCancelLanguage);
+        MaterialButton btnConfirm = dialogView.findViewById(R.id.btnConfirmLanguage);
+
+        // Pre-select the saved preference (defaults to US)
+        SharedPreferences prefs = getSharedPreferences("LetterLandMemory", MODE_PRIVATE);
+        String currentAccent = prefs.getString("TTS_ACCENT", "US");
+
+        if (currentAccent.equals("UK")) {
+            rbUk.setChecked(true);
+        } else if (currentAccent.equals("AU")) {
+            rbAu.setChecked(true);
+        } else if (currentAccent.equals("PH")) {
+            rbPh.setChecked(true); // Pre-check Filipino if saved
+        } else {
+            rbUs.setChecked(true);
+        }
+
+        btnCancel.setOnClickListener(v -> {
+            SoundManager.getInstance(this).playClick();
+            ttsDialog.dismiss();
+        });
+
+        btnConfirm.setOnClickListener(v -> {
+            SoundManager.getInstance(this).playClick();
+
+            String selectedAccent = "US";
+            int checkedId = rgLanguageOptions.getCheckedRadioButtonId();
+
+            if (checkedId == R.id.rbUkAccent) {
+                selectedAccent = "UK";
+            } else if (checkedId == R.id.rbAuAccent) {
+                selectedAccent = "AU";
+            } else if (checkedId == R.id.rbPhAccent) {
+                selectedAccent = "PH";
+            }
+
+
+            prefs.edit().putString("TTS_ACCENT", selectedAccent).apply();
+            Toast.makeText(this, "Accent updated successfully!", Toast.LENGTH_SHORT).show();
+            ttsDialog.dismiss();
+        });
+
+        ttsDialog.show();
+    }
+
     @Override
     protected void onDestroy() {
-
         if (pinDialog != null && pinDialog.isShowing()) {
             pinDialog.dismiss();
         }
         if (wipePinDialog != null && wipePinDialog.isShowing()) {
             wipePinDialog.dismiss();
+        }
+        if (ttsDialog != null && ttsDialog.isShowing()) {
+            ttsDialog.dismiss();
         }
         super.onDestroy();
     }

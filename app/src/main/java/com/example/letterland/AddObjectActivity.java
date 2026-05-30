@@ -6,7 +6,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
-import android.text.InputFilter; // 🌟 Added import for text filtering
+import android.text.InputFilter;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Toast;

@@ -2,6 +2,7 @@ package com.example.letterland;
 
 import android.Manifest;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -69,7 +70,6 @@ public class WriteActivity extends AppCompatActivity {
     private boolean isVoiceInputActive = false;
     private String rawVoiceOutputBuffer = "";
 
-    // SMART CLEAR FIX: Persistent memory holding onto the target tracing word across stroke rewrites
     private String activeTracingWord = "";
 
     private TextToSpeech textToSpeech;
@@ -79,10 +79,8 @@ public class WriteActivity extends AppCompatActivity {
     private boolean isProceedingLocked = false;
     private final Handler spamHandler = new Handler(Looper.getMainLooper());
 
-    // OPTIMIZATION FIX: Track asynchronous execution runnables to clean context references on window pause
     private Runnable autoProceedRunnable;
 
-    // Managed thread model prevents leak profiles during component mutations
     private ExecutorService databaseExecutor;
 
     private final ActivityResultLauncher<String> requestPermissionLauncher = registerForActivityResult(
@@ -141,14 +139,17 @@ public class WriteActivity extends AppCompatActivity {
 
         btnBack.setOnClickListener(v -> finish());
 
+        // INITIALIZE TTS DYNAMICALLY BASED ON ADMIN SELECTION
         textToSpeech = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
-                int result = textToSpeech.setLanguage(Locale.US);
+                Locale savedLocale = getSavedTtsLocale();
+                int result = textToSpeech.setLanguage(savedLocale);
+
                 if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    runOnUiThread(() -> Toast.makeText(this, "Voice language not supported.", Toast.LENGTH_SHORT).show());
-                } else {
-                    isTtsReady = true;
+                    // Fallback to standard US configuration if package is not locally installed on device
+                    textToSpeech.setLanguage(Locale.US);
                 }
+                isTtsReady = true;
             }
         });
 
@@ -368,7 +369,6 @@ public class WriteActivity extends AppCompatActivity {
             public void onResults(Bundle results) {
                 processVoiceResults(results);
 
-                // OPTIMIZATION FIX: Stores reference explicitly to flush task callbacks upon rotation or exit passes
                 autoProceedRunnable = () -> executeVoiceProceed(rawVoiceOutputBuffer);
                 scanHandler.postDelayed(autoProceedRunnable, 1000);
             }
@@ -427,7 +427,6 @@ public class WriteActivity extends AppCompatActivity {
         String result = text;
 
         result = result.replace("100", "ONE HUNDRED");
-
         result = result.replace("99", "NINETY NINE");
         result = result.replace("98", "NINETY EIGHT");
         result = result.replace("97", "NINETY SEVEN");
@@ -438,7 +437,6 @@ public class WriteActivity extends AppCompatActivity {
         result = result.replace("92", "NINETY TWO");
         result = result.replace("91", "NINETY ONE");
         result = result.replace("90", "NINETY");
-
         result = result.replace("89", "EIGHTY NINE");
         result = result.replace("88", "EIGHTY EIGHT");
         result = result.replace("87", "EIGHTY SEVEN");
@@ -449,7 +447,6 @@ public class WriteActivity extends AppCompatActivity {
         result = result.replace("82", "EIGHTY TWO");
         result = result.replace("81", "EIGHTY ONE");
         result = result.replace("80", "EIGHTY");
-
         result = result.replace("79", "SEVENTY NINE");
         result = result.replace("78", "SEVENTY EIGHT");
         result = result.replace("77", "SEVENTY SEVEN");
@@ -460,7 +457,6 @@ public class WriteActivity extends AppCompatActivity {
         result = result.replace("72", "SEVENTY TWO");
         result = result.replace("71", "SEVENTY ONE");
         result = result.replace("70", "SEVENTY");
-
         result = result.replace("69", "SIXTY NINE");
         result = result.replace("68", "SIXTY EIGHT");
         result = result.replace("67", "SIXTY SEVEN");
@@ -471,7 +467,6 @@ public class WriteActivity extends AppCompatActivity {
         result = result.replace("62", "SIXTY TWO");
         result = result.replace("61", "SIXTY ONE");
         result = result.replace("60", "SIXTY");
-
         result = result.replace("59", "FIFTY NINE");
         result = result.replace("58", "FIFTY EIGHT");
         result = result.replace("57", "FIFTY SEVEN");
@@ -482,7 +477,6 @@ public class WriteActivity extends AppCompatActivity {
         result = result.replace("52", "FIFTY TWO");
         result = result.replace("51", "FIFTY ONE");
         result = result.replace("50", "FIFTY");
-
         result = result.replace("49", "FORTY NINE");
         result = result.replace("48", "FORTY EIGHT");
         result = result.replace("47", "FORTY SEVEN");
@@ -493,7 +487,6 @@ public class WriteActivity extends AppCompatActivity {
         result = result.replace("42", "FORTY TWO");
         result = result.replace("41", "FORTY ONE");
         result = result.replace("40", "FORTY");
-
         result = result.replace("39", "THIRTY NINE");
         result = result.replace("38", "THIRTY EIGHT");
         result = result.replace("37", "THIRTY SEVEN");
@@ -504,7 +497,6 @@ public class WriteActivity extends AppCompatActivity {
         result = result.replace("32", "THIRTY TWO");
         result = result.replace("31", "THIRTY ONE");
         result = result.replace("30", "THIRTY");
-
         result = result.replace("29", "TWENTY NINE");
         result = result.replace("28", "TWENTY EIGHT");
         result = result.replace("27", "TWENTY SEVEN");
@@ -515,7 +507,6 @@ public class WriteActivity extends AppCompatActivity {
         result = result.replace("22", "TWENTY TWO");
         result = result.replace("21", "TWENTY ONE");
         result = result.replace("20", "TWENTY");
-
         result = result.replace("19", "NINETEEN");
         result = result.replace("18", "EIGHTEEN");
         result = result.replace("17", "SEVENTEEN");
@@ -526,7 +517,6 @@ public class WriteActivity extends AppCompatActivity {
         result = result.replace("12", "TWELVE");
         result = result.replace("11", "ELEVEN");
         result = result.replace("10", "TEN");
-
         result = result.replace("9", "NINE");
         result = result.replace("8", "EIGHT");
         result = result.replace("7", "SEVEN");
@@ -643,7 +633,7 @@ public class WriteActivity extends AppCompatActivity {
 
         btnCancelVoice.setOnClickListener(v -> {
             SoundManager.getInstance(this).playClick();
-            // Clear pending proceed requests if canceled
+
             if (autoProceedRunnable != null) {
                 scanHandler.removeCallbacks(autoProceedRunnable);
             }
@@ -659,10 +649,6 @@ public class WriteActivity extends AppCompatActivity {
         btnRetryVoice.setOnClickListener(v -> {
             SoundManager.getInstance(this).playClick();
 
-            // ==========================================
-            // FIX: Kill the pending auto-proceed timer
-            // from the previous speech attempt!
-            // ==========================================
             if (autoProceedRunnable != null) {
                 scanHandler.removeCallbacks(autoProceedRunnable);
             }
@@ -818,7 +804,6 @@ public class WriteActivity extends AppCompatActivity {
 
         spamHandler.removeCallbacksAndMessages(null);
 
-        // OPTIMIZATION FIX: Flush pending delayed handlers to remove explicit temporary window leaks
         if (autoProceedRunnable != null) {
             scanHandler.removeCallbacks(autoProceedRunnable);
         }
@@ -846,6 +831,22 @@ public class WriteActivity extends AppCompatActivity {
         super.onDestroy();
     }
 
+    // RESOLVES THE SYSTEM LOCALE ACCORDING TO MEMORY DATA
+    private Locale getSavedTtsLocale() {
+        SharedPreferences prefs = getSharedPreferences("LetterLandMemory", MODE_PRIVATE);
+        String savedAccent = prefs.getString("TTS_ACCENT", "US");
+        switch (savedAccent) {
+            case "UK":
+                return Locale.UK;
+            case "AU":
+                return new Locale("en", "AU");
+            case "PH":
+                return new Locale("tl", "PH");
+            default:
+                return Locale.US;
+        }
+    }
+
     private CharSequence getNormalizedTtsText(String text) {
         if (text == null || text.trim().isEmpty()) {
             return "";
@@ -854,7 +855,7 @@ public class WriteActivity extends AppCompatActivity {
         if (clean.length() == 1) {
             return mapIsolatedLetter(clean);
         }
-        return clean.toLowerCase(Locale.US);
+        return clean.toLowerCase(getSavedTtsLocale());
     }
 
     private CharSequence mapIsolatedLetter(String text) {

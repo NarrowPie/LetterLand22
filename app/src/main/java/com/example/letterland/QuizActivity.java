@@ -2,6 +2,7 @@ package com.example.letterland;
 
 import android.app.Dialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.drawable.Drawable;
 import android.media.AudioAttributes;
 import android.os.Build;
@@ -124,14 +125,19 @@ public class QuizActivity extends AppCompatActivity {
                 showZoomedImageDialog();
             }
         });
+
+        // INITIALIZE TTS WITH DYNAMIC ACCENT FOR THE QUIZ CHALLENGES
         textToSpeech = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
-                int result = textToSpeech.setLanguage(Locale.US);
-                if (result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED) {
-                    isTtsReady = true;
+                Locale savedLocale = getSavedTtsLocale();
+                int result = textToSpeech.setLanguage(savedLocale);
+                if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    textToSpeech.setLanguage(Locale.US); // Safe dynamic fallback
                 }
+                isTtsReady = true;
             }
         });
+
         textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override
             public void onStart(String utteranceId) {
@@ -146,6 +152,7 @@ public class QuizActivity extends AppCompatActivity {
                 SoundManager.getInstance(getApplicationContext()).restoreBackgroundMusic();
             }
         });
+
         btnSpeakLiveText.setOnClickListener(v -> {
             if (!isTtsReady) {
                 Toast.makeText(this, "Voice is loading...", Toast.LENGTH_SHORT).show();
@@ -155,7 +162,7 @@ public class QuizActivity extends AppCompatActivity {
             String speechPayload = targetSolutionWord;
 
             if (speechPayload != null && !speechPayload.isEmpty()) {
-                String optimizedPayload = speechPayload.trim().toLowerCase(Locale.US);
+                String optimizedPayload = speechPayload.trim().toLowerCase(getSavedTtsLocale());
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     AudioAttributes audioAttributes = new AudioAttributes.Builder()
@@ -230,7 +237,6 @@ public class QuizActivity extends AppCompatActivity {
         databaseExecutor.execute(() -> {
             String player = getSharedPreferences("LetterLandMemory", MODE_PRIVATE).getString("ACTIVE_PROFILE", "Default");
 
-            // FIX: Linked context mapping cleanly to Application Context instead of the literal Activity context frame
             List<WordEntry> quizReadyWords = AppDatabase.getInstance(this.getApplicationContext()).wordDao().getStarredWordsForProfile(player);
 
             runOnUiThread(() -> {
@@ -259,6 +265,21 @@ public class QuizActivity extends AppCompatActivity {
         super.onPause();
         SoundManager.getInstance(this).pauseBackgroundMusic();
         SoundManager.getInstance(this).stopScratchSound();
+    }
+
+    private Locale getSavedTtsLocale() {
+        SharedPreferences prefs = getSharedPreferences("LetterLandMemory", MODE_PRIVATE);
+        String savedAccent = prefs.getString("TTS_ACCENT", "US");
+        switch (savedAccent) {
+            case "UK":
+                return Locale.UK;
+            case "AU":
+                return new Locale("en", "AU");
+            case "PH":
+                return new Locale("tl", "PH");
+            default:
+                return Locale.US;
+        }
     }
 
     private void showLockedDialog() {
@@ -504,7 +525,6 @@ public class QuizActivity extends AppCompatActivity {
 
             QuizRecord newRecord = new QuizRecord(player, score, correctAnswers.size(), currentTime, correctAnswers, userAnswers);
 
-            // FIX: Bound final recording insertion routine safely to the parent Application Context reference
             AppDatabase.getInstance(this.getApplicationContext()).quizRecordDao().insertRecord(newRecord);
 
             runOnUiThread(() -> {
@@ -533,7 +553,7 @@ public class QuizActivity extends AppCompatActivity {
     private void performScan() {
         if (isFinishing() || isDestroyed()) return;
         if (recognizer == null) {
-            tvLiveText.setText("Loading AI...");
+            tvLiveText.setText("Loading...");
             return;
         }
 

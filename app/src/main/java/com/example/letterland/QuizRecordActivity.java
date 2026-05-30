@@ -21,7 +21,7 @@ public class QuizRecordActivity extends AppCompatActivity {
         rvQuizRecords = findViewById(R.id.rvQuizRecords);
         tvNoRecords = findViewById(R.id.tvNoRecords);
 
-        // Back Button
+
         findViewById(R.id.btnRecordBack).setOnClickListener(v -> {
             SoundManager.getInstance(this).playClick();
             finish();
@@ -29,12 +29,12 @@ public class QuizRecordActivity extends AppCompatActivity {
 
         rvQuizRecords.setLayoutManager(new LinearLayoutManager(this));
 
-        // Load the scores!
+
         loadRecords();
     }
 
     private void loadRecords() {
-        // Grab the records from the Room database we set up earlier
+
         List<QuizRecord> records = AppDatabase.getInstance(this).quizRecordDao().getAllRecords();
 
         if (records.isEmpty()) {

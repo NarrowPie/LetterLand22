@@ -118,7 +118,7 @@ public class PlayActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_play);
 
-        // Fixed thread pool keeps database operations reactive while frame processing flows sequentially
+
         cameraExecutor = Executors.newFixedThreadPool(3);
         loadDictionaryFromAssets();
 
@@ -284,7 +284,7 @@ public class PlayActivity extends AppCompatActivity {
                     textRecognizer.process(image)
                             .addOnCompleteListener(cameraExecutor, task -> {
                                 croppedBitmap.recycle();
-                                // If processing fails completely, unlock the loop immediately
+
                                 if (!task.isSuccessful()) {
                                     getNextFrameDelayed();
                                 }
@@ -329,7 +329,7 @@ public class PlayActivity extends AppCompatActivity {
                         float dy = wordCenterY - targetY;
                         float distance = (dx * dx) + (dy * dy);
 
-                        // Checks location distance boundaries before executing heavier fuzzy matching string logic
+
                         if (distance < closestDistance) {
                             String rawWord = element.getText().toUpperCase().replaceAll("[^A-Z]", "");
                             if (!rawWord.isEmpty()) {
@@ -367,7 +367,7 @@ public class PlayActivity extends AppCompatActivity {
                 highlightBox.setVisibility(View.GONE);
             }
 
-            // CRITICAL HANDSHAKE: Request the next frame ONLY after the current UI work is perfectly finalized
+
             getNextFrameDelayed();
         });
     }
@@ -375,7 +375,7 @@ public class PlayActivity extends AppCompatActivity {
     private void getNextFrameDelayed() {
         if (!isScanningPaused && !isFinishing() && !isDestroyed()) {
             realTimeHandler.removeCallbacks(realTimeRunnable);
-            realTimeHandler.postDelayed(realTimeRunnable, 250); // 250ms cadence offers crisp updates without overloading layout pipes
+            realTimeHandler.postDelayed(realTimeRunnable, 250);
         }
     }
 

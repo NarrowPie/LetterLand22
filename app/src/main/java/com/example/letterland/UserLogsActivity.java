@@ -15,7 +15,7 @@ public class UserLogsActivity extends AppCompatActivity {
     private RecyclerView rvLogsList;
     private LogAdapter logAdapter;
 
-    // FIX: Managed background work task pool eliminates uncontrolled loop leak threats
+
     private ExecutorService logExecutor;
 
     @Override
@@ -42,9 +42,9 @@ public class UserLogsActivity extends AppCompatActivity {
     }
 
     private void loadDataFromDatabase() {
-        // FIX: Shifted from raw anonymous background threads onto the managed execution worker pool
+
         logExecutor.execute(() -> {
-            // FIX: Bound database extraction to the global application context structure
+
             AppDatabase db = AppDatabase.getInstance(this.getApplicationContext());
             List<LogEntry> historyLogs = db.logDao().getHistoryLogs();
 

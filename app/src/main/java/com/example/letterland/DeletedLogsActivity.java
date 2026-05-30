@@ -173,7 +173,7 @@ public class DeletedLogsActivity extends AppCompatActivity {
 
                 holder.tvDeletedWord.setText("Deleted '" + wordName + "'\nPROFILE: " + deleterName);
 
-                // FIX: Glide parsing
+
                 if (imagePath != null && !imagePath.isEmpty()) {
                     Glide.with(DeletedLogsActivity.this)
                             .load(new File(imagePath))

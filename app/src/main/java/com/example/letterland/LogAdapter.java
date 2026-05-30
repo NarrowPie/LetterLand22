@@ -41,7 +41,7 @@ public class LogAdapter extends RecyclerView.Adapter<LogAdapter.LogViewHolder> {
     public void onBindViewHolder(@NonNull LogViewHolder holder, int position) {
         LogEntry logEntry = logList.get(position);
 
-        // Safely parse the 3-part pipe format: Word|ImagePath|ProfileName
+
         String[] parts = logEntry.details.split("\\|");
         String wordText = parts.length > 0 ? parts[0] : "Unknown Word";
         String imagePath = parts.length > 1 ? parts[1] : "";
@@ -55,7 +55,7 @@ public class LogAdapter extends RecyclerView.Adapter<LogAdapter.LogViewHolder> {
             holder.ivLogImage.setImageResource(R.drawable.admin_pic);
         }
 
-        // Direct, high-performance date formatting using the log's built-in timestamp
+
         SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy - hh:mm a", Locale.US);
         String dateTimeString = sdf.format(new Date(logEntry.timestamp));
 

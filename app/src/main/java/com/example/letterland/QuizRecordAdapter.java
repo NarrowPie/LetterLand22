@@ -32,11 +32,11 @@ public class QuizRecordAdapter extends RecyclerView.Adapter<QuizRecordAdapter.Vi
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         QuizRecord record = records.get(position);
 
-        // Uses playerName from the QuizRecord database entity
+
         holder.tvStudentName.setText("Student: " + record.playerName);
         holder.tvScore.setText("Score: " + record.score + "/" + record.totalItems);
 
-        // Color code the score: Green if passed, Orange if okay, Red if failed
+
         float percentage = (float) record.score / record.totalItems;
         if (percentage >= 0.7f) {
             holder.tvScore.setTextColor(android.graphics.Color.parseColor("#4CAF50"));
@@ -46,11 +46,11 @@ public class QuizRecordAdapter extends RecyclerView.Adapter<QuizRecordAdapter.Vi
             holder.tvScore.setTextColor(android.graphics.Color.parseColor("#F44336"));
         }
 
-        // Convert the raw millisecond time into a readable format
+
         SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy - hh:mm a", Locale.getDefault());
         holder.tvTimestamp.setText(sdf.format(new Date(record.timestamp)));
 
-        // THE FIX: Make the item clickable to view the past answers!
+
         holder.itemView.setOnClickListener(v -> {
             SoundManager.getInstance(v.getContext()).playClick();
             Intent intent = new Intent(v.getContext(), QuizResultActivity.class);

@@ -265,6 +265,34 @@
                     app:iconTint="#616161" />
             </com.google.android.material.card.MaterialCardView>
 
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="8dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAdminTTS"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/kid_font"
+                    android:gravity="start|center_vertical"
+                    android:lineSpacingExtra="4dp"
+                    android:minHeight="85dp"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:text="TEXT TO SPEECH\n(TTS Settings)"
+                    android:textColor="#2196F3"
+                    app:backgroundTint="#E3F2FD"
+                    app:icon="@android:drawable/ic_btn_speak_now"
+                    app:iconGravity="start"
+                    app:iconPadding="16dp"
+                    app:iconSize="32dp"
+                    app:iconTint="#2196F3" />
+            </com.google.android.material.card.MaterialCardView>
+
         </LinearLayout>
     </ScrollView>
 
